@@ -4,18 +4,24 @@ package ax.ha.pp1.smarthome.event;
 // Lägg till ett fält och en konstruktor, och skriv metoden label() så att den
 // returnerar den svenska texten för varje värde, enligt tabellen i instruktionen.
 public enum EventType {
-    TURNED_ON,
-    TURNED_OFF,
-    DIMMED,
-    TEMPERATURE_SET,
-    LOCKED,
-    UNLOCKED,
-    ARMED,
-    DISARMED,
-    MOTION,
-    OPENING_SET;
+    TURNED_ON("tändes"),
+    TURNED_OFF("släcktes"),
+    DIMMED("dimmades"),
+    TEMPERATURE_SET("fick ny temperatur"),
+    LOCKED("låstes"),
+    UNLOCKED("låstes upp"),
+    ARMED("aktiverades"),
+    DISARMED("avaktiverades"),
+    MOTION("upptäckte rörelse"),
+    OPENING_SET("fick ny öppningsgrad");
+
+    private final String label;
+
+    EventType(String label) {
+        this.label = label;
+    }
 
     public String label() {
-        throw new UnsupportedOperationException("Inte implementerad än");
+        return label;
     }
 }
