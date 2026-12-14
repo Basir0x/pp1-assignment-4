@@ -6,7 +6,7 @@ Fyll i en rad per fel. "Symptom" är vad som syns när man kör `Demo` eller anv
 
 | Nr | Fil och rad | Symptom | Orsak | Rättning |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 |SmartPlug.java / 44 och 49 |om lägger man kettle i en HashSet, slår på den, och plugs.contains(kettle) svarar false. Det är samma objekt och samma referens, men mängden hittar det inte. remove misslyckas av samma skäl. Dessutom räknas två pluggar med samma id som olika bara för att den ena är på och den andra av. | en HashSet letar inte igenom alla objekt. Den räknar ut en hash av objektet, går till den "hyllan", och letar bara där.| ta bort on från båda, rader 44 och 49|
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
