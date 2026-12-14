@@ -1,6 +1,7 @@
 package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.Switchable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * Ett smart vägguttag. Det slås på och av precis som en lampa, men det är ingen lampa – därför
@@ -16,12 +17,18 @@ public class WallSocket extends Device implements Switchable {
 
     @Override
     public void turnOn() {
-        on = true;
+        if (!on) {
+            on = true;
+            record(EventType.TURNED_ON);
+        }
     }
 
     @Override
     public void turnOff() {
-        on = false;
+        if (on) {
+            on = false;
+            record(EventType.TURNED_OFF);
+        }
     }
 
     @Override

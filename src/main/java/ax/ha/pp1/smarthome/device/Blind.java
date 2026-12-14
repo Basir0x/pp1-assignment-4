@@ -1,6 +1,7 @@
 package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.Openable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * En smart persienn som kan öppnas stegvis från 0 (stängd) till 100 procent (helt öppen).
@@ -19,7 +20,11 @@ public class Blind extends Device implements Openable {
 
     @Override
     public void open(int percent) {
-        opening = Percent.check(percent, "Öppningen");
+        int value = Percent.check(percent, "Öppningen");
+        if (value != opening) {
+            opening = value;
+            record(EventType.OPENING_SET);
+        }
     }
 
     @Override

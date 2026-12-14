@@ -1,6 +1,7 @@
 package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.TemperatureAdjustable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * En termostat. Den kan varken tändas eller låsas – den har bara sin temperatur.
@@ -19,7 +20,11 @@ public class Thermostat extends Device implements TemperatureAdjustable {
 
     @Override
     public void setTargetTemperature(int celsius) {
-        targetTemperature = requireTemperature(celsius);
+        int value = requireTemperature(celsius);
+        if (value != targetTemperature) {
+            targetTemperature = value;
+            record(EventType.TEMPERATURE_SET);
+        }
     }
 
     @Override

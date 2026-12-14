@@ -2,6 +2,8 @@ package ax.ha.pp1.smarthome.home;
 
 import ax.ha.pp1.smarthome.capability.BatteryPowered;
 import ax.ha.pp1.smarthome.device.Device;
+import ax.ha.pp1.smarthome.event.DeviceEvent;
+import ax.ha.pp1.smarthome.event.EventLog;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +23,7 @@ public class Home {
     public static final int LOW_BATTERY_PERCENT = 20;
 
     private final Map<String, Device> devicesById = new LinkedHashMap<>();
+    private final EventLog<DeviceEvent> log = new EventLog<>();
 
     /**
      * Lägger till en enhet.
@@ -34,7 +37,13 @@ public class Home {
         if (devicesById.containsKey(device.getId())) {
             throw new IllegalArgumentException("Det finns redan en enhet med id " + device.getId());
         }
+        device.setLog(log);
         devicesById.put(device.getId(), device);
+    }
+
+    /** Loggen med alla händelser som enheterna har skapat. */
+    public EventLog<DeviceEvent> log() {
+        return log;
     }
 
     /** Enheten med det id:t, eller null om hemmet inte har någon sådan enhet. */

@@ -2,6 +2,7 @@ package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.BatteryPowered;
 import ax.ha.pp1.smarthome.capability.Lockable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * Ett smart dörrlås. Det kan låsas och låsas upp, och det går på batteri.
@@ -21,12 +22,18 @@ public class DoorLock extends Device implements Lockable, BatteryPowered {
 
     @Override
     public void lock() {
-        locked = true;
+        if (!locked) {
+            locked = true;
+            record(EventType.LOCKED);
+        }
     }
 
     @Override
     public void unlock() {
-        locked = false;
+        if (locked) {
+            locked = false;
+            record(EventType.UNLOCKED);
+        }
     }
 
     @Override

@@ -2,6 +2,7 @@ package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.BatteryPowered;
 import ax.ha.pp1.smarthome.capability.MotionDetectable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * En rörelsesensor. Den registrerar bara rörelse när den är aktiverad, och den går på batteri.
@@ -21,12 +22,18 @@ public class MotionSensor extends Device implements MotionDetectable, BatteryPow
 
     @Override
     public void activate() {
-        active = true;
+        if (!active) {
+            active = true;
+            record(EventType.ARMED);
+        }
     }
 
     @Override
     public void deactivate() {
-        active = false;
+        if (active) {
+            active = false;
+            record(EventType.DISARMED);
+        }
     }
 
     @Override
@@ -36,7 +43,11 @@ public class MotionSensor extends Device implements MotionDetectable, BatteryPow
 
     @Override
     public boolean detectMotion() {
-        return active;
+        if (!active) {
+            return false;
+        }
+        record(EventType.MOTION);
+        return true;
     }
 
     @Override

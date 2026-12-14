@@ -1,6 +1,7 @@
 package ax.ha.pp1.smarthome.device;
 
 import ax.ha.pp1.smarthome.capability.Dimmable;
+import ax.ha.pp1.smarthome.event.EventType;
 
 /**
  * En lampa som också kan dimmas. Den ärver tända och släck från {@link Lamp} och lägger till
@@ -16,11 +17,16 @@ public class DimmableLamp extends Lamp implements Dimmable {
 
     @Override
     public void setBrightness(int percent) {
-        brightness = Percent.check(percent, "Ljusstyrkan");
-        if (brightness > 0) {
+        int value = Percent.check(percent, "Ljusstyrkan");
+        boolean changed = value != brightness;
+        brightness = value;
+        if (value > 0) {
             turnOn();
         } else {
             turnOff();
+        }
+        if (changed) {
+            record(EventType.DIMMED);
         }
     }
 
