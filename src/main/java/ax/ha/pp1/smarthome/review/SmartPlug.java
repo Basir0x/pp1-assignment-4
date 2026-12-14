@@ -41,11 +41,11 @@ public class SmartPlug {
         if (!(o instanceof SmartPlug other)) {
             return false;
         }
-        return id.equals(other.id) && on == other.on;
+        return id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, on);
+        return Objects.hash(id);
     }
 }

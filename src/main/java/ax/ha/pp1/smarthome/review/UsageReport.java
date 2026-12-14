@@ -8,13 +8,13 @@ import java.util.Map;
 /** Counts how many times each plug has been used. */
 public class UsageReport {
     private final Map<String, Integer> counts = new HashMap<>();
-    private final List plugs = new ArrayList();
+    private final List<SmartPlug> plugs = new ArrayList<>();
 
     public void addPlug(SmartPlug plug) {
         plugs.add(plug);
     }
 
-    public List getPlugs() {
+    public List<SmartPlug> getPlugs() {
         return plugs;
     }
 
@@ -29,16 +29,11 @@ public class UsageReport {
 
     /** True if two plugs have been used the same number of times. */
     public boolean sameUsage(String a, String b) {
-        return counts.get(a) == counts.get(b);
+        return count(a) == count(b);
     }
 
     /** Removes the plugs that have never been used. */
     public void removeUnused() {
-        for (Object o : plugs) {
-            SmartPlug plug = (SmartPlug) o;
-            if (count(plug.getId()) == 0) {
-                plugs.remove(plug);
-            }
-        }
+        plugs.removeIf(plug -> count(plug.getId()) == 0);
     }
 }

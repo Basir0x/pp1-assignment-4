@@ -9,6 +9,7 @@ public record Schedule(String name, List<String> plugIds) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Namnet saknas");
         }
+        plugIds = List.copyOf(plugIds);
     }
 
     public int size() {
