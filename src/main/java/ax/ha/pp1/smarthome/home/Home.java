@@ -22,6 +22,8 @@ public class Home {
     /** Enheter som har mindre än så här många procent batteri kvar behöver nya batterier. */
     public static final int LOW_BATTERY_PERCENT = 20;
 
+    // En LinkedHashMap behåller ordningen enheterna lades till i och ger snabb uppslagning på id.
+    // Nyckeln är id, så två enheter med samma id kan inte finnas samtidigt.
     private final Map<String, Device> devicesById = new LinkedHashMap<>();
     private final EventLog<DeviceEvent> log = new EventLog<>();
 
@@ -44,6 +46,15 @@ public class Home {
     /** Loggen med alla händelser som enheterna har skapat. */
     public EventLog<DeviceEvent> log() {
         return log;
+    }
+
+    /** Kartan id → rum som Statistics behöver. */
+    public Map<String, String> roomsById() {
+        Map<String, String> rooms = new LinkedHashMap<>();
+        for (Device device : devicesById.values()) {
+            rooms.put(device.getId(), device.getRoom());
+        }
+        return rooms;
     }
 
     /** Enheten med det id:t, eller null om hemmet inte har någon sådan enhet. */
