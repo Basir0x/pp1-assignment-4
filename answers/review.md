@@ -14,4 +14,4 @@ Fyll i en rad per fel. "Symptom" är vad som syns när man kör `Demo` eller anv
 
 ## Hur hittade du felen? 
 
-(Några meningar: körde du `Demo`, läste du varningarna från kompilatorn, skrev du egna tester?)
+Jag körde `Demo` och jämförde utskriften med vad som borde ha hänt. Fyra fel syntes där, och det femte syntes som en varning från kompilatorn. Sedan gick jag igenom föreläsningarna och kände igen varje fel: F09 s. 12 om fält som ändras i `hashCode` gav `SmartPlug`, F09 s. 18 om en lista i ett record gav `Schedule`, F10 s. 28 om `==` på `Integer` gav `sameUsage`, F10 s. 9 om att ta bort i en for-each gav `removeUnused`, och F10 s. 20 om raw types gav det femte.
