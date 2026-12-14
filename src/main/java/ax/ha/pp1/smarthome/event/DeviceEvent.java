@@ -6,4 +6,19 @@ import java.time.LocalDateTime;
 public record DeviceEvent(String deviceId, LocalDateTime time, EventType type,
                           double energyWh)
         implements Timestamped {
+
+    public DeviceEvent {
+        if (deviceId == null || deviceId.isBlank()) {
+            throw new IllegalArgumentException("Enhets-id saknas");
+        }
+        if (time == null) {
+            throw new IllegalArgumentException("Tid saknas");
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Händelsetyp saknas");
+        }
+        if (energyWh < 0) {
+            throw new IllegalArgumentException("Energin får inte vara negativ");
+        }
+    }
 }
