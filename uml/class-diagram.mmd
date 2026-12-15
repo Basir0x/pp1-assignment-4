@@ -1,4 +1,4 @@
-%% Klassdiagram över den färdiga koden — Smarta hemmet, del 1
+%% Klassdiagram över den färdiga koden — Smarta hemmet, del 2
 %% Renderas till uml/class-diagram.png (se uml/README.md).
 classDiagram
 
@@ -49,11 +49,14 @@ classDiagram
             -id String
             -name String
             -room String
+            -log EventLog
             +getId() String
             +getName() String
             +getRoom() String
             +describe() String
             #state() String
+            +setLog(EventLog) void
+            #record(EventType) void
         }
         class Percent {
             <<utility>>
@@ -72,11 +75,76 @@ classDiagram
         class Home {
             +LOW_BATTERY_PERCENT int
             -devicesById Map
+            -log EventLog
             +addDevice(Device) void
+            +log() EventLog
             +findById(String) Device
             +devicesInRoom(String) List
             +devices() List
             +lowBatteryDevices() List
+            +roomsById() Map
+        }
+    }
+
+    namespace event {
+        class Timestamped {
+            <<interface>>
+            +time() LocalDateTime
+        }
+        class EventType {
+            <<enumeration>>
+            TURNED_ON
+            TURNED_OFF
+            DIMMED
+            TEMPERATURE_SET
+            LOCKED
+            UNLOCKED
+            ARMED
+            DISARMED
+            MOTION
+            OPENING_SET
+            -label String
+            +label() String
+        }
+        class DeviceEvent {
+            <<record>>
+            -deviceId String
+            -time LocalDateTime
+            -type EventType
+            -energyWh double
+            +deviceId() String
+            +time() LocalDateTime
+            +type() EventType
+            +energyWh() double
+        }
+        class Alarm {
+            <<record>>
+            -sensorId String
+            -time LocalDateTime
+            -room String
+            +sensorId() String
+            +time() LocalDateTime
+            +room() String
+        }
+        class EventLog~T~ {
+            -events List
+            +add(T event) void
+            +size() int
+            +all() List
+            +latest(int n) List
+        }
+    }
+
+    namespace statistics {
+        class Statistics {
+            -roomById Map
+            -events List
+            +energyPerRoom() Map
+            +mostUsed(int n) List
+        }
+        class UsageComparator {
+            -counts Map
+            +compare(String a, String b) int
         }
     }
 
@@ -139,16 +207,25 @@ classDiagram
     BatteryPowered <|.. MotionSensor
     Openable <|.. Blind
 
-    %% Realisering: åtgärder
+    %% Realisering: åtgärder och händelser
     Action <|.. RoomAction
+    Timestamped <|.. DeviceEvent
+    Timestamped <|.. Alarm
 
     %% Aggregation och komposition
     Home "1" o-- "0..*" Device
     Scene "1" *-- "1..*" Action
+    Home "1" *-- "1" EventLog
+    EventLog "1" o-- "0..*" Timestamped
 
     %% Beroenden
+    Device ..> EventType : skickar
+    Device ..> EventLog : loggar i
+    Statistics ..> DeviceEvent : läser
+    Statistics ..> UsageComparator : sorterar med
     Scene ..> Home : körs mot
     RoomAction ..> Device : använder
     Home ..> BatteryPowered : letar efter
     Main ..> Home : bygger
     Main ..> Scene : kör
+    Main ..> Statistics : bygger
