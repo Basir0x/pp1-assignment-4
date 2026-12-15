@@ -2,6 +2,9 @@ package ax.ha.pp1.smarthome.device;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,4 +50,17 @@ class DeviceTest {
         assertEquals(iHall.getName(), iKok.getName());
         assertNotEquals(iHall.getId(), iKok.getId());
     }
+    @Test
+    void enhetHittasIHashSetEfterAttDenTants() {
+        Lamp lampa = new Lamp("hall-tak", "Taklampa", "Hall");
+        Set<Device> enheter = new HashSet<>();
+        enheter.add(lampa);
+
+        lampa.turnOn();
+
+        assertTrue(enheter.contains(lampa));
+
+    }
+
+
 }
