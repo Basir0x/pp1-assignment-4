@@ -8,6 +8,7 @@ import ax.ha.pp1.smarthome.device.Lamp;
 import ax.ha.pp1.smarthome.device.MotionSensor;
 import ax.ha.pp1.smarthome.device.Thermostat;
 import ax.ha.pp1.smarthome.device.WallSocket;
+import ax.ha.pp1.smarthome.event.DeviceEvent;
 import ax.ha.pp1.smarthome.home.Home;
 import ax.ha.pp1.smarthome.scene.ActivateMotion;
 import ax.ha.pp1.smarthome.scene.DimTo;
@@ -21,8 +22,8 @@ import ax.ha.pp1.smarthome.scene.SwitchOn;
 import java.util.List;
 
 /**
- * Visar att smarta hemmet fungerar: bygger ett hem, skriver ut enheterna rum för rum, visar vilka
- * som behöver nya batterier och kör scenarierna Filmkväll och Godnatt.
+ * Visar att smarta hemmet fungerar: bygger ett hem med tio enheter, skriver ut enheterna rum för
+ * rum, kör scenarierna och skriver ut de fem senaste händelserna i loggen.
  */
 public class Main {
 
@@ -36,39 +37,38 @@ public class Main {
         printLowBattery(home);
 
         run(home, filmkval());
-        run(home, godnatt());
         run(home, morgon());
+        run(home, godnatt());
+        printLatestEvents(home, 5);
     }
 
-    /** Ett hem med minst en enhet av varje slag, i fyra rum. */
+    /** Ett hem med de tio enheterna, med samma id som i hemcentralens fil. */
     private static Home buildHome() {
         Home home = new Home();
 
-        Lamp taklampa = new Lamp("hall-tak", "Taklampa", "Hall");
-        taklampa.turnOn();
-        home.addDevice(taklampa);
-        home.addDevice(new MotionSensor("hall-rorelse", "Rörelsesensor", "Hall", 12));
-        home.addDevice(new DoorLock("hall-ytterdorr", "Ytterdörr", "Hall", 55));
+        Lamp hallCeiling = new Lamp("hall-ceiling", "Taklampa", "Hall");
+        hallCeiling.turnOn();
+        home.addDevice(hallCeiling);
+        home.addDevice(new DoorLock("hall-door", "Ytterdörr", "Hall", 55));
+        home.addDevice(new MotionSensor("hall-motion", "Rörelsesensor", "Hall", 12));
 
-        DimmableLamp golvlampa = new DimmableLamp("vardagsrum-golv", "Golvlampa", "Vardagsrum");
-        golvlampa.setBrightness(60);
-        home.addDevice(golvlampa);
-        home.addDevice(new Thermostat("vardagsrum-termostat", "Termostat", "Vardagsrum", 21));
-        home.addDevice(new Blind("vardagsrum-persienn", "Persienn", "Vardagsrum"));
+        DimmableLamp livingCeiling = new DimmableLamp("living-ceiling", "Taklampa", "Vardagsrum");
+        livingCeiling.setBrightness(100);
+        home.addDevice(livingCeiling);
+        DimmableLamp livingFloor = new DimmableLamp("living-floor", "Golvlampa", "Vardagsrum");
+        livingFloor.setBrightness(60);
+        home.addDevice(livingFloor);
+        home.addDevice(new Thermostat("living-thermostat", "Termostat", "Vardagsrum", 21));
+        home.addDevice(new Blind("living-blind", "Persienn", "Vardagsrum"));
 
-        home.addDevice(new DimmableLamp("sovrum-sang", "Sänglampa", "Sovrum"));
-        home.addDevice(new Thermostat("sovrum-termostat", "Termostat", "Sovrum", 19));
-        DoorLock altandorr = new DoorLock("sovrum-altandorr", "Altandörr", "Sovrum", 15);
-        altandorr.lock();
-        home.addDevice(altandorr);
-        home.addDevice(new Blind("sovrum-persienn", "Persienn", "Sovrum"));
+        Lamp kitchenCeiling = new Lamp("kitchen-ceiling", "Taklampa", "Kök");
+        kitchenCeiling.turnOn();
+        home.addDevice(kitchenCeiling);
+        WallSocket kitchenCoffee = new WallSocket("kitchen-coffee", "Kaffebryggare", "Kök");
+        kitchenCoffee.turnOn();
+        home.addDevice(kitchenCoffee);
 
-        Lamp koksLampa = new Lamp("kok-tak", "Kökslampa", "Kök");
-        koksLampa.turnOn();
-        home.addDevice(koksLampa);
-        WallSocket kaffebryggare = new WallSocket("kok-kaffe", "Kaffebryggare", "Kök");
-        kaffebryggare.turnOn();
-        home.addDevice(kaffebryggare);
+        home.addDevice(new Thermostat("bedroom-thermostat", "Termostat", "Sovrum", 21));
 
         return home;
     }
@@ -104,6 +104,16 @@ public class Main {
         int affected = scene.run(home);
         System.out.println("  " + scene.getName() + " påverkade " + affected + " enheter.");
         printHome(home);
+    }
+
+    private static void printLatestEvents(Home home, int n) {
+        System.out.println();
+        System.out.println("De " + n + " senaste händelserna:");
+        for (DeviceEvent event : home.log().latest(n)) {
+            Device device = home.findById(event.deviceId());
+            System.out.println("  " + device.getName() + " (" + event.deviceId() + ") "
+                    + event.type().label());
+        }
     }
 
     private static void printHome(Home home) {
